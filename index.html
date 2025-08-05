@@ -73,6 +73,18 @@
       flex-wrap: wrap;
     }
 
+    .checkbox-container {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .checkbox-container input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #667eea;
+    }
+
     label {
       font-weight: 600;
       color: #333;
@@ -309,6 +321,10 @@
           <option value=",">Komats (,)</option>
           <option value="\t">Tabulators</option>
         </select>
+        <div class="checkbox-container">
+          <input type="checkbox" id="includeId" checked>
+          <label for="includeId">🆔 Iekļaut ID kolonnu</label>
+        </div>
       </div>
     </div>
 
@@ -480,7 +496,7 @@
         boolean: () => Math.random() < 0.5 ? "true" : "false",
 
         email: () => {
-          const names = ["anna", "janis", "mara", "peteris", "liga", "karlis", "ieva", "martins"];
+          const names = ["cookie", "smirnoff", "maddy", "cheesy", "sleee", "rocker", "bucky", "jippii"];
           const domains = ["gmail.com", "inbox.lv", "apollo.lv", "one.lv", "email.com"];
           const name = names[Math.floor(Math.random() * names.length)];
           const domain = domains[Math.floor(Math.random() * domains.length)];
@@ -513,9 +529,12 @@
 
     function getColumns() {
       const columns = [];
+      const includeId = document.getElementById("includeId").checked;
 
-      // Automātiska ID kolonna
-      columns.push({ name: "ID", type: "id", extras: null, nullPct: 0, nullVal: "" });
+      // Pievienojam ID kolonnu tikai ja checkbox ir atzīmēts
+      if (includeId) {
+        columns.push({ name: "ID", type: "id", extras: null, nullPct: 0, nullVal: "" });
+      }
 
       document.querySelectorAll("#columnsBody tr").forEach(tr => {
         const name = tr.querySelector("input[type='text']").value || "kolonna";
