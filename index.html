@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSV Datu Ģenerators</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      animation: fadeIn 0.8s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 2.5em;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 1.1em;
+    }
+
+    .settings-section {
+      background: #f8f9ff;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 25px;
+      border: 2px solid #e3e8ff;
+      transition: all 0.3s ease;
+    }
+
+    .settings-section:hover {
+      border-color: #667eea;
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+    }
+
+    .row-count-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    label {
+      font-weight: 600;
+      color: #333;
+      font-size: 1em;
+    }
+
+    input[type="number"], input[type="text"], select, textarea {
+      padding: 10px 15px;
+      border: 2px solid #e3e8ff;
+      border-radius: 10px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      background: white;
+    }
+
+    input[type="number"]:focus, input[type="text"]:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .columns-section h2 {
+      color: #333;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .columns-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+      margin-bottom: 20px;
+    }
+
+    .columns-table th {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      padding: 15px 10px;
+      font-weight: 600;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    .columns-table td {
+      padding: 15px 10px;
+      border-bottom: 1px solid #f0f0f0;
+      vertical-align: top;
+    }
+
+    .columns-table tr:hover {
+      background: #f8f9ff;
+    }
+
+    .columns-table input, .columns-table select, .columns-table textarea {
+      width: 100%;
+      margin-bottom: 8px;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: #6c757d;
+    }
+
+    .btn-secondary:hover {
+      background: #5a6268;
+      box-shadow: 0 10px 20px rgba(108, 117, 125, 0.3);
+    }
+
+    .btn-danger {
+      background: #dc3545;
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+
+    .btn-danger:hover {
+      background: #c82333;
+      box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+    }
+
+    .generate-section {
+      text-align: center;
+      padding: 30px;
+      background: linear-gradient(135deg, #f8f9ff, #e3e8ff);
+      border-radius: 15px;
+      margin-top: 30px;
+    }
+
+    .range-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 5px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      height: 6px;
+      border-radius: 3px;
+      background: #e3e8ff;
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #667eea;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      background: #5a67d8;
+      transform: scale(1.1);
+    }
+
+    .output-value {
+      background: #667eea;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 5px;
+      font-weight: 600;
+      min-width: 40px;
+      text-align: center;
+    }
+
+    .extras-container {
+      background: #f8f9ff;
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 5px;
+    }
+
+    .extras-container label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .preview-section {
+      background: #f8f9ff;
+      border-radius: 15px;
+      padding: 20px;
+      margin-top: 25px;
+      border: 2px solid #e3e8ff;
+    }
+
+    .preview-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .preview-table th, .preview-table td {
+      padding: 10px;
+      border: 1px solid #e0e0e0;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .preview-table th {
+      background: #667eea;
+      color: white;
+      position: sticky;
+      top: 0;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 2em;
+      }
+
+      .columns-table {
+        font-size: 12px;
+      }
+
+      .columns-table th, .columns-table td {
+        padding: 10px 5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📊 CSV Datu Ģenerators</h1>
+    <p class="subtitle">Izveidojiet pielāgotus CSV failus ar dažādiem datu tipiem un maskām</p>
+
+    <div class="settings-section">
+      <div class="row-count-container">
+        <label for="rowCount">🔢 Rindu skaits:</label>
+        <input type="number" id="rowCount" value="10" min="1" max="10000">
+        <label for="delimiter">📋 Atdalītājs:</label>
+        <select id="delimiter">
+          <option value=";">Semikols (;)</option>
+          <option value=",">Komats (,)</option>
+          <option value="\t">Tabulators</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="settings-section columns-section">
+      <h2>🏗️ Kolonnu konfigurācija</h2>
+      <table class="columns-table">
+        <thead>
+          <tr>
+            <th style="width: 20%">Nosaukums</th>
+            <th style="width: 15%">Tips</th>
+            <th style="width: 30%">Parametri</th>
+            <th style="width: 25%">Maska</th>
+            <th style="width: 10%">Darbības</th>
+          </tr>
+        </thead>
+        <tbody id="columnsBody"></tbody>
+      </table>
+      <button class="btn" onclick="addColumn()">➕ Pievienot kolonnu</button>
+    </div>
+
+    <div class="preview-section" id="previewSection" style="display: none;">
+      <h2>👀 Priekšskatījums (pirmās 5 rindas)</h2>
+      <div style="overflow-x: auto;">
+        <table class="preview-table" id="previewTable"></table>
+      </div>
+    </div>
+
+    <div class="generate-section">
+      <h2>⬇️ Ģenerēt CSV failu</h2>
+      <button class="btn" onclick="generatePreview()" style="margin-right: 15px;">👁️ Priekšskatījums</button>
+      <button class="btn" onclick="generateCSV()">📥 Lejupielādēt CSV</button>
+    </div>
+  </div>
+
+  <script>
+    let columnId = 0;
+
+    function addColumn(name = "", type = "text", options = {}) {
+      const tbody = document.getElementById("columnsBody");
+      const row = document.createElement("tr");
+      const currentId = ++columnId;
+
+      row.innerHTML = `
+        <td><input type="text" value="${name}" placeholder="Kolonnas nosaukums" /></td>
+        <td>
+          <select onchange="updateExtrasInput(this)">
+            <option value="text" ${type === "text" ? "selected" : ""}>📝 Teksts</option>
+            <option value="number" ${type === "number" ? "selected" : ""}>🔢 Skaitlis</option>
+            <option value="date" ${type === "date" ? "selected" : ""}>📅 Datums</option>
+            <option value="boolean" ${type === "boolean" ? "selected" : ""}>✅ Boolean</option>
+            <option value="email" ${type === "email" ? "selected" : ""}>📧 E-pasts</option>
+            <option value="name" ${type === "name" ? "selected" : ""}>👤 Vārds</option>
+          </select>
+        </td>
+        <td class="extras">${generateExtrasField(type)}</td>
+        <td>
+          <label>Tukšu vērtību %:</label>
+          <div class="range-container">
+            <input type="range" min="0" max="100" value="${options.nullPct || 0}" class="nullPct" oninput="updateRangeOutput(this)">
+            <span class="output-value">${options.nullPct || 0}%</span>
+          </div>
+          <label style="margin-top: 10px;">Aizstājēja vērtība:</label>
+          <input type="text" class="nullVal" value="${options.nullVal || ''}" placeholder="piem. NA, NULL, -">
+        </td>
+        <td><button class="btn btn-danger" onclick="removeColumn(this)" title="Dzēst kolonnu">🗑️</button></td>
+      `;
+
+      tbody.appendChild(row);
+    }
+
+    function removeColumn(button) {
+      if (confirm('Vai tiešām vēlaties dzēst šo kolonnu?')) {
+        button.closest('tr').remove();
+      }
+    }
+
+    function updateRangeOutput(range) {
+      range.nextElementSibling.textContent = range.value + '%';
+    }
+
+    function generateExtrasField(type) {
+      const fieldTypes = {
+        number: `
+          <div class="extras-container">
+            <label>Min vērtība: <input type="number" value="0" class="minVal"></label>
+            <label>Max vērtība: <input type="number" value="100" class="maxVal"></label>
+            <label>Formāts:
+              <select class="numFormat">
+                <option value="int">Vesels skaitlis</option>
+                <option value="float">Decimālskaitlis</option>
+              </select>
+            </label>
+            <label>Cipari aiz komata: <input type="number" value="2" min="0" max="10" class="floatDigits"></label>
+          </div>
+        `,
+        text: `
+          <div class="extras-container">
+            <label>Iespējamās vērtības (ar komatiem atdalītas):</label>
+            <textarea class="textOptions" rows="3" placeholder="Anna,Jānis,Māra,Pēteris,Līga">Anna,Jānis,Māra,Pēteris,Līga</textarea>
+          </div>
+        `,
+        date: `
+          <div class="extras-container">
+            <label>Sākuma datums: <input type="date" class="startDate" value="2020-01-01"></label>
+            <label>Beigu datums: <input type="date" class="endDate" value="2024-12-31"></label>
+            <label>Formāts:
+              <select class="dateFormat">
+                <option value="lv">DD.MM.YYYY</option>
+                <option value="iso">YYYY-MM-DD</option>
+                <option value="us">MM/DD/YYYY</option>
+              </select>
+            </label>
+          </div>
+        `,
+        boolean: `<div class="extras-container"><i>Ģenerē true/false vērtības</i></div>`,
+        email: `<div class="extras-container"><i>Ģenerē nejauša e-pasta adreses</i></div>`,
+        name: `
+          <div class="extras-container">
+            <label>Tips:
+              <select class="nameType">
+                <option value="full">Pilns vārds</option>
+                <option value="first">Tikai vārds</option>
+                <option value="last">Tikai uzvārds</option>
+              </select>
+            </label>
+          </div>
+        `
+      };
+
+      return fieldTypes[type] || '<div class="extras-container"><i>Nav papildparametru</i></div>';
+    }
+
+    function updateExtrasInput(select) {
+      const td = select.closest("tr").querySelector(".extras");
+      td.innerHTML = generateExtrasField(select.value);
+    }
+
+    function generateRandomValue(type, extras, index) {
+      const generators = {
+        text: () => {
+          const options = extras.querySelector(".textOptions")?.value.split(",").map(x => x.trim()).filter(x => x);
+          return options?.length ? options[Math.floor(Math.random() * options.length)] : "Teksts";
+        },
+
+        number: () => {
+          const min = parseFloat(extras.querySelector(".minVal")?.value || 0);
+          const max = parseFloat(extras.querySelector(".maxVal")?.value || 100);
+          const format = extras.querySelector(".numFormat")?.value || "float";
+          const digits = parseInt(extras.querySelector(".floatDigits")?.value || 2);
+          const val = Math.random() * (max - min) + min;
+          return format === "int" ? Math.floor(val) : parseFloat(val.toFixed(digits));
+        },
+
+        date: () => {
+          const startDate = extras.querySelector(".startDate")?.value || "2020-01-01";
+          const endDate = extras.querySelector(".endDate")?.value || "2024-12-31";
+          const format = extras.querySelector(".dateFormat")?.value || "lv";
+
+          const start = new Date(startDate);
+          const end = new Date(endDate);
+          const date = new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));
+
+          if (format === "lv") return date.toLocaleDateString("lv-LV");
+          if (format === "iso") return date.toISOString().split('T')[0];
+          if (format === "us") return date.toLocaleDateString("en-US");
+          return date.toLocaleDateString("lv-LV");
+        },
+
+        boolean: () => Math.random() < 0.5 ? "true" : "false",
+
+        email: () => {
+          const names = ["anna", "janis", "mara", "peteris", "liga", "karlis", "ieva", "martins"];
+          const domains = ["gmail.com", "inbox.lv", "apollo.lv", "one.lv", "email.com"];
+          const name = names[Math.floor(Math.random() * names.length)];
+          const domain = domains[Math.floor(Math.random() * domains.length)];
+          const num = Math.floor(Math.random() * 999);
+          return `${name}${num > 100 ? num : ''}@${domain}`;
+        },
+
+        name: () => {
+          const firstNames = ["Anna", "Jānis", "Māra", "Pēteris", "Līga", "Kārlis", "Ieva", "Mārtiņš", "Laima", "Andris"];
+          const lastNames = ["Bērziņš", "Kalniņa", "Ozols", "Liepa", "Krūmiņa", "Zariņš", "Celma", "Priede"];
+          const nameType = extras.querySelector(".nameType")?.value || "full";
+
+          const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
+          const lastName = lastNames[Math.floor(Math.random() * lastNames.length)];
+
+          if (nameType === "first") return firstName;
+          if (nameType === "last") return lastName;
+          return `${firstName} ${lastName}`;
+        },
+
+        id: () => index + 1
+      };
+
+      return generators[type] ? generators[type]() : "";
+    }
+
+    function maybeMask(value, nullPct, nullVal) {
+      return Math.random() * 100 < nullPct ? (nullVal || "") : value;
+    }
+
+    function getColumns() {
+      const columns = [];
+
+      // Automātiska ID kolonna
+      columns.push({ name: "ID", type: "id", extras: null, nullPct: 0, nullVal: "" });
+
+      document.querySelectorAll("#columnsBody tr").forEach(tr => {
+        const name = tr.querySelector("input[type='text']").value || "kolonna";
+        const type = tr.querySelector("select").value;
+        const extras = tr.querySelector(".extras");
+        const nullPct = parseInt(tr.querySelector(".nullPct")?.value || 0);
+        const nullVal = tr.querySelector(".nullVal")?.value || "";
+        columns.push({ name, type, extras, nullPct, nullVal });
+      });
+
+      return columns;
+    }
+
+    function generateData(rowCount = 5) {
+      const columns = getColumns();
+      const data = [];
+
+      for (let i = 0; i < rowCount; i++) {
+        const row = {};
+        columns.forEach(col => {
+          const val = generateRandomValue(col.type, col.extras, i);
+          row[col.name] = maybeMask(val, col.nullPct, col.nullVal);
+        });
+        data.push(row);
+      }
+
+      return { columns, data };
+    }
+
+    function generatePreview() {
+      const { columns, data } = generateData(5);
+      const previewSection = document.getElementById("previewSection");
+      const previewTable = document.getElementById("previewTable");
+
+      // Izveidojam tabulas header
+      const headerRow = columns.map(col => `<th>${col.name}</th>`).join("");
+
+      // Izveidojam datu rindas
+      const dataRows = data.map(row =>
+        `<tr>${columns.map(col => `<td>${row[col.name]}</td>`).join("")}</tr>`
+      ).join("");
+
+      previewTable.innerHTML = `
+        <thead><tr>${headerRow}</tr></thead>
+        <tbody>${dataRows}</tbody>
+      `;
+
+      previewSection.style.display = "block";
+      previewSection.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function generateCSV() {
+      const rowCount = parseInt(document.getElementById("rowCount").value);
+      const delimiter = document.getElementById("delimiter").value;
+      const { columns, data } = generateData(rowCount);
+
+      const rows = [];
+
+      // Header
+      rows.push(columns.map(col => `"${col.name}"`).join(delimiter));
+
+      // Data rows
+      data.forEach(row => {
+        const csvRow = columns.map(col => `"${row[col.name]}"`).join(delimiter);
+        rows.push(csvRow);
+      });
+
+      const csvText = rows.join("\r\n");
+      const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `dati_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Noklusētās kolonnas
+    document.addEventListener('DOMContentLoaded', function() {
+      addColumn("Vecums", "number", { nullPct: 5, nullVal: "NA" });
+      addColumn("Pilsēta", "text", { nullPct: 0 });
+      addColumn("Reģistrācijas_datums", "date", { nullPct: 2 });
+      addColumn("E_pasts", "email", { nullPct: 10 });
+      addColumn("Pilns_vārds", "name", { nullPct: 0 });
+    });
+  </script>
+</body>
+</html>
